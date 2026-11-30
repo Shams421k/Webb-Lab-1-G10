@@ -1,25 +1,88 @@
-﻿@{
+﻿@model HomeIndexViewModel
+@{
     ViewData["Title"] = "Start";
 }
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <h1>Tåg från Borås C</h1>
-        <p class="ingress">
-            Viskaexpressen kör till Göteborg, Varberg, Ulricehamn och Jönköping.
-            Välj en avgång, peka ut en ledig plats i tåget och boka.
-        </p>
-        <a class="btn btn-vx" asp-controller="Avgang" asp-action="Index">Se avgångar &rarr;</a>
-    </div>
-    <div class="col-lg-5">
-        <div class="info-kort">
-            <h2 class="h5">Har du redan bokat?</h2>
-            <p class="text-muted">Skriv in bokningsnumret från din bekräftelse.</p>
-            <form asp-controller="Bokning" asp-action="Hitta" method="get" class="d-flex gap-2">
-                <input name="nummer" class="form-control" placeholder="VX-7K3Q92" maxlength="20"
-                       aria-label="Bokningsnummer" required />
-                <button type="submit" class="btn btn-vx-sekundar">Sök</button>
-            </form>
+<section class="valkomst">
+    <h1>Vart vill du resa?</h1>
+    <p>Sök avgång från Borås och orterna runt Viskadalen.</p>
+
+    <form class="resesok" asp-controller="Avgang" asp-action="Index" method="get" data-tomt="filtrera">
+        <div>
+            <label for="fran">Från</label>
+            <select id="fran" name="fran" data-fran required>
+                <option value="">Välj avresestation</option>
+                @foreach (var station in Model.Stationer)
+                {
+                    <option value="@station">@station</option>
+                }
+            </select>
         </div>
-    </div>
-</div>
+        <button type="button" class="byt-knapp" data-byt aria-label="Byt avrese- och destinationsstation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8 16.4 13.4 15 12l3-3H7V7zm10 10H6l3 3-1.4 1.4L2.2 16 7.6 10.6 9 12l-3 3h11v2z"/></svg>
+        </button>
+        <div>
+            <label for="till">Till</label>
+            <select id="till" name="till" data-till required>
+                <option value="">Välj destination</option>
+            </select>
+        </div>
+        <div>
+            <label for="datum">Resedatum</label>
+            <select id="datum" name="datum" required>
+                @foreach (var dag in Model.Dagar)
+                {
+                    <option value="@dag.ToString("yyyy-MM-dd")">@dag.ToString("dddd d MMM")</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-vx">Sök resa</button>
+    </form>
+    <partial name="_Linjeval" model="Model.Linjeval" />
+</section>
+
+<section class="avsnitt" aria-labelledby="kommande-rubrik">
+    <h2 id="kommande-rubrik" class="avsnitt-rubrik">Kommande avgångar</h2>
+    @if (Model.Kommande.Count == 0)
+    {
+        <p class="info-kort">Inga kommande avgångar de närmaste dagarna.</p>
+    }
+    else
+    {
+        <div class="avgang-lista">
+            @foreach (var avgang in Model.Kommande)
+            {
+                <article class="avgang-kort">
+                    <div class="avgang-tid">
+                        <strong>@avgang.Avgangstid.ToString("HH:mm")</strong>
+                        <span>@avgang.Ankomsttid.ToString("HH:mm")</span>
+                    </div>
+                    <div class="avgang-info">
+                        <p class="avgang-stracka">@avgang.Fran <span aria-hidden="true">→</span> @avgang.Till</p>
+                        <p class="avgang-meta">@avgang.Avgangstid.ToString("dddd d MMM") · @avgang.RestidMinuter min · @avgang.Pris.ToString("0") kr</p>
+                    </div>
+                    <p class="platser platser-@avgang.Platstatus">
+                        @(avgang.Fullbokad ? "Fullbokad" : avgang.Platstatus == "fa" ? $"Få platser ({avgang.LedigaPlatser})" : $"{avgang.LedigaPlatser} lediga")
+                    </p>
+                    @if (avgang.Fullbokad)
+                    {
+                        <span class="btn btn-vx btn-sm disabled" aria-disabled="true">Välj</span>
+                    }
+                    else
+                    {
+                        <a class="btn btn-vx btn-sm" asp-controller="Bokning" asp-action="ValjPlats" asp-route-id="@avgang.Id">Välj</a>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="avsnitt" aria-labelledby="sa-har-rubrik">
+    <h2 id="sa-har-rubrik" class="avsnitt-rubrik">Så bokar du</h2>
+    <ol class="tre-steg">
+        <li><strong>1. Sök resa</strong><span>Välj stationer och datum.</span></li>
+        <li><strong>2. Välj plats</strong><span>Se lediga säten i tåget.</span></li>
+        <li><strong>3. Bekräfta</strong><span>Spara bokningsnumret.</span></li>
+    </ol>
+</section>

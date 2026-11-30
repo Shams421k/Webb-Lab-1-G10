@@ -1,0 +1,17 @@
+@model int
+@{
+    var steg = new[] { "Välj avgång", "Välj plats", "Resenärsuppgifter", "Bekräftelse" };
+}
+<nav class="bokningssteg" aria-label="Bokningssteg">
+    <ol>
+        @for (var i = 0; i < steg.Length; i++)
+        {
+            var nummer = i + 1;
+            var klass = nummer == Model ? "nu" : nummer < Model ? "klar" : "";
+            <li class="@klass" aria-current="@(nummer == Model ? "step" : null)">
+                <span>@nummer</span>
+                @steg[i]
+            </li>
+        }
+    </ol>
+</nav>

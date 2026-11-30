@@ -1,0 +1,4 @@
+@model IEnumerable<LinjeVal>
+<script id="linjeval" type="application/json">
+@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(l => new { fran = l.Fran, till = l.Till })))
+</script>

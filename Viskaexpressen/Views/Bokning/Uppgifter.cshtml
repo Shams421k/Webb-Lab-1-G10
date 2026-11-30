@@ -5,6 +5,7 @@
     var ankomst = avgang.Avgangstid.AddMinutes(avgang.Linje.RestidMinuter);
 }
 
+<partial name="_Bokningssteg" model="3" />
 <p class="mb-2">
     <a asp-action="ValjPlats" asp-route-id="@Model.AvgangId" asp-route-plats="@Model.Plats">&larr; Byt plats</a>
 </p>

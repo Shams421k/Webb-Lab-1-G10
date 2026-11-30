@@ -1,44 +1,59 @@
-@model IEnumerable<Linje>
+@model LinjeIndexViewModel
 @{
     ViewData["Title"] = "Tåglinjer";
+    var grupper = Model.Linjer.GroupBy(l => l.Fran).OrderBy(g => g.Key).ToList();
 }
 
 <h1>Tåglinjer</h1>
-<p class="ingress">Välj en linje för att se beskrivning, restid, pris och vilka tågsätt som kör sträckan.</p>
+<p class="ingress">Linjerna utgår från Borås C och orterna i närområdet.</p>
 
-@if (!Model.Any())
+<form class="filter-rad" method="get" data-tomt="alla">
+    <div>
+        <label for="fran">Avresestation</label>
+        <select id="fran" name="fran" data-fran>
+            <option value="">Alla</option>
+            @foreach (var station in Model.Stationer)
+            {
+                <option value="@station" selected="@(station == Model.Fran ? "selected" : null)">@station</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="till">Destination</label>
+        <select id="till" name="till" data-till data-valt="@Model.Till">
+            <option value="">Alla</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-vx">Filtrera</button>
+    <a class="btn btn-vx-sekundar" asp-action="Index">Återställ</a>
+</form>
+<partial name="_Linjeval" model="Model.Linjeval" />
+
+@if (grupper.Count == 0)
 {
-    <p>Det finns inga tåglinjer att visa.</p>
+    <p class="info-kort">Inga linjer matchar filtret.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Sträcka</th>
-                    <th>Tågtyp</th>
-                    <th>Restid</th>
-                    <th>Pris</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var linje in Model)
+    @foreach (var grupp in grupper)
+    {
+        <section class="avsnitt">
+            <h2 class="avsnitt-rubrik">Från @grupp.Key</h2>
+            <div class="kort-rutnat">
+                @foreach (var linje in grupp)
                 {
-                    <tr>
-                        <td>@linje.Namn</td>
-                        <td>
-                            <span class="etikett @(linje.Tagtyp == "Express" ? "etikett-express" : null)">@linje.Tagtyp</span>
-                        </td>
-                        <td>@linje.RestidMinuter min</td>
-                        <td>@linje.Pris.ToString("0") kr</td>
-                        <td class="text-end">
-                            <a class="btn btn-vx btn-sm" asp-action="Details" asp-route-id="@linje.Id">Visa</a>
-                        </td>
-                    </tr>
+                    <article class="linje-kort">
+                        <span class="etikett @(linje.Tagtyp == "Express" ? "etikett-express" : null)">@linje.Tagtyp</span>
+                        <h3>@linje.Fran → @linje.Till</h3>
+                        <p>@linje.RestidMinuter min · @linje.Pris.ToString("0") kr</p>
+                        <div class="kort-knappar">
+                            <a class="btn btn-vx btn-sm" asp-action="Details" asp-route-id="@linje.Id">Linjeinformation</a>
+                            <a class="btn btn-vx-sekundar btn-sm" asp-controller="Avgang" asp-action="Index"
+                               asp-route-fran="@linje.Fran" asp-route-till="@linje.Till">Avgångar</a>
+                        </div>
+                    </article>
                 }
-            </tbody>
-        </table>
-    </div>
+            </div>
+        </section>
+    }
 }
